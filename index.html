@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aquro Store - Said Nagli</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        :root { --primary: #2c3e50; --accent: #27ae60; --bg: #f9f9f9; }
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; background: var(--bg); transition: 0.3s; }
+        
+        /* Header & Sidebar */
+        header { background: var(--primary); color: white; padding: 15px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+        .menu-btn { cursor: pointer; font-size: 24px; }
+        .logo { font-size: 20px; font-weight: bold; }
+        
+        /* Sidebar Navigation */
+        .sidebar { height: 100%; width: 0; position: fixed; z-index: 1000; top: 0; left: 0; background-color: #111; overflow-x: hidden; transition: 0.3s; padding-top: 60px; }
+        .sidebar a { padding: 10px 20px; text-decoration: none; font-size: 18px; color: #818181; display: block; transition: 0.3s; }
+        .sidebar a:hover { color: #f1f1f1; }
+        .sidebar .closebtn { position: absolute; top: 0; right: 25px; font-size: 36px; margin-left: 50px; }
+        
+        /* Sections Container */
+        .section { display: none; padding: 15px; }
+        .active-section { display: block; }
+
+        /* Profile Editing Form */
+        .profile-card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); text-align: center; }
+        .profile-img { width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 3px solid var(--accent); cursor: pointer; }
+        .form-group { text-align: left; margin-bottom: 10px; }
+        input, select, textarea { width: 100%; padding: 10px; margin-top: 5px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+        button { background: var(--accent); color: white; border: none; padding: 10px; width: 100%; border-radius: 5px; cursor: pointer; font-weight: bold; margin-top: 10px;}
+
+        /* Store & Products */
+        .add-btn { background: #3498db; width: auto; padding: 10px 20px; float: right; margin-bottom: 10px; }
+        .product-item { background: white; padding: 15px; border-radius: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .status-btn { padding: 5px 10px; width: auto; border-radius: 3px; cursor: pointer; }
+        .available { background: var(--accent); }
+        .unavailable { background: #e74c3c; }
+
+        /* Rewards */
+        .reward-card { background: linear-gradient(135deg, #f1c40f, #e67e22); color: white; padding: 20px; border-radius: 10px; text-align: center; }
+        .coins { font-size: 30px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="menu-btn" onclick="openNav()">☰</div>
+    <div class="logo">Aquro Store</div>
+    <i class="material-icons" onclick="showSection('profile-sec')" style="cursor:pointer; font-size: 28px;">account_circle</i>
+</header>
+
+<div id="mySidebar" class="sidebar">
+    <a href="javascript:void(0)" class="closebtn" onclick="closeNav()">×</a>
+    <a href="#" onclick="showSection('home-sec'); closeNav()"><i class="material-icons">home</i> Home</a>
+    <a href="#" onclick="showSection('store-sec'); closeNav()"><i class="material-icons">store</i> Kirana & Medical</a>
+    <a href="#" onclick="showSection('profile-sec'); closeNav()"><i class="material-icons">person</i> My Profile</a>
+    <a href="#" onclick="showSection('rewards-sec'); closeNav()"><i class="material-icons">card_giftcard</i> Rewards</a>
+    <a href="#" onclick="closeNav()"><i class="material-icons">list_alt</i> My Orders</a>
+</div>
+
+<div id="home-sec" class="section active-section">
+    <h2>Welcome to Aquro Store!</h2>
+    <p>आपका अपना ऑनलाइन स्टोर - Said Nagli.</p>
+    <button onclick="showSection('store-sec')">दुकान देखें (Go to Store)</button>
+</div>
+
+<div id="store-sec" class="section">
+    <h2>Store Inventory</h2>
+    <button class="add-btn" onclick="addNewProduct()">+ Add Product</button>
+    <div style="clear: both;"></div>
+    
+    <div id="productList">
+        <div class="product-item">
+            <div>
+                <strong>चीनी (Sugar)</strong><br>
+                <span>₹45 / Kg</span>
+            </div>
+            <button class="status-btn available" onclick="toggleStock(this)">Available</button>
+        </div>
+    </div>
+</div>
+
+<div id="profile-sec" class="section">
+    <div class="profile-card">
+        <h3>My Profile</h3>
+        <input type="file" id="imgUpload" style="display: none;" accept="image/*" onchange="previewImg(event)">
+        <img src="https://via.placeholder.com/100" id="profilePic" class="profile-img" onclick="document.getElementById('imgUpload').click()" title="Click to change photo">
+        
+        <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="p_name" placeholder="अपना नाम लिखें">
+        </div>
+        <div class="form-group">
+            <label>Phone Number</label>
+            <input type="tel" id="p_phone" placeholder="अपना मोबाइल नंबर लिखें">
+        </div>
+        <div class="form-group">
+            <label>Gender</label>
+            <select id="p_gender">
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Delivery Address</label>
+            <textarea id="p_address" rows="3" placeholder="अपना पूरा पता लिखें"></textarea>
+        </div>
+        <button onclick="saveProfile()">Save Details</button>
+    </div>
+</div>
+
+<div id="rewards-sec" class="section">
+    <div class="reward-card">
+        <h3>My Rewards</h3>
+        <p>Total Coins</p>
+        <div class="coins">🪙 <span id="coinCount">500</span></div>
+        <p>Value: ₹<span id="inrValue">50</span> (10 Coins = ₹1)</p>
+        <button style="background: white; color: #e67e22; width: auto;">Redeem on Next Order</button>
+    </div>
+</div>
+
+<script>
+    // --- Navigation Logic ---
+    function openNav() { document.getElementById("mySidebar").style.width = "250px"; }
+    function closeNav() { document.getElementById("mySidebar").style.width = "0"; }
+    
+    function showSection(sectionId) {
+        // Hide all sections
+        let sections = document.querySelectorAll('.section');
+        sections.forEach(sec => sec.classList.remove('active-section'));
+        // Show selected section
+        document.getElementById(sectionId).classList.add('active-section');
+    }
+
+    // --- Profile Logic ---
+    function previewImg(event) {
+        var reader = new FileReader();
+        reader.onload = function() {
+            var output = document.getElementById('profilePic');
+            output.src = reader.result;
+        }
+        reader.readAsDataURL(event.target.files[0]);
+    }
+
+    function saveProfile() {
+        alert("प्रोफाइल डेटा सफलता पूर्वक सेव हो गया है!");
+        // यहाँ हम localStorage में डेटा सेव कर सकते हैं
+    }
+
+    // --- Store/Product Logic ---
+    function toggleStock(btn) {
+        if (btn.innerText === "Available") {
+            btn.innerText = "Unavailable";
+            btn.classList.remove('available');
+            btn.classList.add('unavailable');
+        } else {
+            btn.innerText = "Available";
+            btn.classList.remove('unavailable');
+            btn.classList.add('available');
+        }
+    }
+
+    function addNewProduct() {
+        let name = prompt("सामान का नाम (Product Name):");
+        let price = prompt("कीमत (Price):");
+        if (name && price) {
+            let list = document.getElementById('productList');
+            list.innerHTML += `
+                <div class="product-item">
+                    <div>
+                        <strong>${name}</strong><br>
+                        <span>₹${price}</span>
+                    </div>
+                    <button class="status-btn available" onclick="toggleStock(this)">Available</button>
+                </div>`;
+        }
+    }
+
+    // --- Rewards Logic ---
+    // Example: Update INR value dynamically if coins change
+    let coins = 500;
+    document.getElementById('inrValue').innerText = (coins / 10).toFixed(2);
+</script>
+
+</body>
+</html>
